@@ -54,6 +54,14 @@
         android:summary="@string/smart_charging_summary"
         android:fragment="com.crdroid.settings.fragments.misc.SmartCharging"/>
 
+    <!-- App lock -->
+    <Preference
+        android:key="app_lock"
+        android:icon="@drawable/ic_lock_outline"
+        android:title="@string/app_lock_title"
+        android:summary="@string/app_lock_summary"
+        android:fragment="com.crdroid.settings.fragments.misc.AppLock"/>
+
     <!-- Three-fingers-swipe to screenshot -->
     <com.crdroid.settings.preferences.SystemSettingSwitchPreference
         android:key="three_finger_gesture"
