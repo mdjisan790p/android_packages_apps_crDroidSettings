@@ -481,6 +481,9 @@
     <string name="network_traffic_mode_up">Upload only</string>
     <string name="network_traffic_mode_down">Download only</string>
     <string name="network_traffic_mode_all">Upload and download</string>
+    <string name="network_traffic_text_size_title">Text size</string>
+    <string name="network_traffic_text_size_summary">Size of the network speed text in the status bar</string>
+    <string name="network_traffic_text_size_units">sp</string>
     <string name="network_traffic_autohide">Auto hide</string>
     <string name="network_traffic_autohide_summary">Hide the traffic monitor when inactive</string>
     <string name="network_traffic_autohide_kilobits">Kb/s</string>
