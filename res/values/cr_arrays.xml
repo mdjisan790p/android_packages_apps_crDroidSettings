@@ -679,4 +679,17 @@
         <item>6</item>
         <item>7</item>
     </string-array>
+     (anywhere inside <resources>) -->
+
+    <string-array name="app_lock_relock_entries" translatable="false">
+        <item>Every time I open the app</item>
+        <item>2 minutes after leaving the app</item>
+        <item>After the phone locks</item>
+    </string-array>
+
+    <string-array name="app_lock_relock_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
 </resources>
