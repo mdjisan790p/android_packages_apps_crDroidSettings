@@ -76,7 +76,7 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     // BatteryManager.BATTERY_PLUGGED_AC | USB | WIRELESS
     private static final int STAY_AWAKE_ALL = 1 | 2 | 4;
 
-    private ListPreference mMode;
+    private ModeCardPreference mMode;
     private SwitchPreference mForce90Hz;
     private ListPreference mPeakRefresh;
     private ListPreference mAnimationScale;
@@ -98,9 +98,8 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
                 && !MODE_GAMING.equals(mode)) {
             mode = MODE_BALANCED;
         }
-        mMode.setValue(mode);
-        mMode.setSummary(mMode.getEntry());
-        mMode.setOnPreferenceChangeListener(this);
+        mMode.setMode(mode);
+        mMode.setOnModeSelectedListener(this::onModeSelected);
 
         mForce90Hz = findPreference(KEY_FORCE_90HZ);
         float minRate = Settings.System.getFloat(resolver,
@@ -174,7 +173,7 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         mPeakRefresh.setSummary(mPeakRefresh.getEntry());
         mAnimationScale.setValue(trimScale(scale));
         mAnimationScale.setSummary(mAnimationScale.getEntry());
-        mMode.setSummary(mMode.getEntries()[mMode.findIndexOfValue(mode)]);
+        mMode.setMode(mode);
     }
 
     private static String trimScale(float scale) {
@@ -184,29 +183,26 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         return "1.5";
     }
 
+    private void onModeSelected(final String mode) {
+        if (MODE_PERFORMANCE.equals(mode) || MODE_GAMING.equals(mode)) {
+            // Heat warning first; apply only on confirm, card highlight
+            // moves only after applyMode.
+            new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.advance_mode_warning_title)
+                    .setMessage(R.string.advance_mode_warning_message)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> applyMode(mode))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
+        applyMode(mode);
+    }
+
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         final ContentResolver resolver = getContentResolver();
 
-        if (preference == mMode) {
-            final String mode = (String) newValue;
-            if (MODE_PERFORMANCE.equals(mode) || MODE_GAMING.equals(mode)) {
-                // Heat warning first; apply only on confirm. Returning false
-                // keeps the old value until the user confirms.
-                new AlertDialog.Builder(getContext())
-                        .setTitle(R.string.advance_mode_warning_title)
-                        .setMessage(R.string.advance_mode_warning_message)
-                        .setPositiveButton(android.R.string.ok, (d, w) -> {
-                            applyMode(mode);
-                            mMode.setValue(mode);
-                        })
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
-                return false;
-            }
-            applyMode(mode);
-            return true;
-        } else if (preference == mForce90Hz) {
+        if (preference == mForce90Hz) {
             boolean on = (Boolean) newValue;
             Settings.System.putFloat(resolver,
                     Settings.System.MIN_REFRESH_RATE, on ? 90f : 0f);

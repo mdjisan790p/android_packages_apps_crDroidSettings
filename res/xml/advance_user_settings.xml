@@ -4,12 +4,9 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings">
 
 
-    <ListPreference
+    <com.crdroid.settings.fragments.ModeCardPreference
         android:key="advance_mode"
-        android:title="@string/advance_mode_title"
-        android:summary="@string/advance_mode_summary"
-        android:entries="@array/advance_mode_entries"
-        android:entryValues="@array/advance_mode_values" />
+        android:title="@string/advance_mode_title" />
 
     <PreferenceCategory
         android:key="advance_display_category"
@@ -17,11 +14,13 @@
 
         <SwitchPreference
             android:key="advance_force_90hz"
+            android:icon="@drawable/ic_advance_refresh"
             android:title="@string/advance_force_90hz_title"
             android:summary="@string/advance_force_90hz_summary" />
 
         <ListPreference
             android:key="advance_peak_refresh"
+            android:icon="@drawable/ic_advance_peak"
             android:title="@string/advance_peak_refresh_title"
             android:summary="@string/advance_peak_refresh_summary"
             android:entries="@array/advance_peak_refresh_entries"
@@ -34,6 +33,7 @@
 
         <ListPreference
             android:key="advance_animation_scale"
+            android:icon="@drawable/ic_advance_animation"
             android:title="@string/advance_animation_scale_title"
             android:summary="@string/advance_animation_scale_summary"
             android:entries="@array/advance_animation_scale_entries"
@@ -46,16 +46,19 @@
 
         <SwitchPreference
             android:key="advance_usb_debug"
+            android:icon="@drawable/ic_advance_usb"
             android:title="@string/advance_usb_debug_title"
             android:summary="@string/advance_usb_debug_summary" />
 
         <SwitchPreference
             android:key="advance_stay_awake"
+            android:icon="@drawable/ic_advance_awake"
             android:title="@string/advance_stay_awake_title"
             android:summary="@string/advance_stay_awake_summary" />
 
         <SwitchPreference
             android:key="advance_show_touches"
+            android:icon="@drawable/ic_advance_touch"
             android:title="@string/advance_show_touches_title"
             android:summary="@string/advance_show_touches_summary" />
     </PreferenceCategory>
