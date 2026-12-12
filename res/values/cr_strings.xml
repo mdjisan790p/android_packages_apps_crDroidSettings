@@ -1131,9 +1131,9 @@
     <string name="advance_mode_warning_title">Phone may heat up</string>
     <string name="advance_mode_warning_message">This mode pushes CPU and GPU clocks higher. The phone may heat up and battery will drain faster. Continue?</string>
     <string name="advance_display_category">Display</string>
-    <string name="advance_force_90hz_title">Force 90 Hz always</string>
+    <string name="advance_force_90hz_title">Force 90Hz</string>
     <string name="advance_force_90hz_summary">Keep refresh rate at 90 Hz all the time. Uses more battery.</string>
-    <string name="advance_peak_refresh_title">Peak refresh rate</string>
+    <string name="advance_peak_refresh_title">Peak refresh</string>
     <string name="advance_peak_refresh_summary">Maximum refresh rate the display can use</string>
     <string name="advance_animation_category">Animation</string>
     <string name="advance_animation_scale_title">Animation scale</string>
@@ -1141,7 +1141,7 @@
     <string name="advance_system_category">System</string>
     <string name="advance_usb_debug_title">USB debugging</string>
     <string name="advance_usb_debug_summary">Allow ADB connection over USB</string>
-    <string name="advance_stay_awake_title">Stay awake while charging</string>
+    <string name="advance_stay_awake_title">Stay awake</string>
     <string name="advance_stay_awake_summary">Screen will never sleep while plugged in</string>
     <string name="advance_show_touches_title">Show touches</string>
     <string name="advance_show_touches_summary">Show visual feedback for taps</string>
