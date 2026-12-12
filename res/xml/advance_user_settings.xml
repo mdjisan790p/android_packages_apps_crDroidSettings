@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings">
+
+    <PreferenceCategory
+        android:key="advance_display_category"
+        android:title="@string/advance_display_category">
+
+        <SwitchPreference
+            android:key="advance_force_90hz"
+            android:title="@string/advance_force_90hz_title"
+            android:summary="@string/advance_force_90hz_summary" />
+
+        <ListPreference
+            android:key="advance_peak_refresh"
+            android:title="@string/advance_peak_refresh_title"
+            android:summary="@string/advance_peak_refresh_summary"
+            android:entries="@array/advance_peak_refresh_entries"
+            android:entryValues="@array/advance_peak_refresh_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="advance_animation_category"
+        android:title="@string/advance_animation_category">
+
+        <ListPreference
+            android:key="advance_animation_scale"
+            android:title="@string/advance_animation_scale_title"
+            android:summary="@string/advance_animation_scale_summary"
+            android:entries="@array/advance_animation_scale_entries"
+            android:entryValues="@array/advance_animation_scale_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="advance_system_category"
+        android:title="@string/advance_system_category">
+
+        <SwitchPreference
+            android:key="advance_usb_debug"
+            android:title="@string/advance_usb_debug_title"
+            android:summary="@string/advance_usb_debug_summary" />
+
+        <SwitchPreference
+            android:key="advance_stay_awake"
+            android:title="@string/advance_stay_awake_title"
+            android:summary="@string/advance_stay_awake_summary" />
+
+        <SwitchPreference
+            android:key="advance_show_touches"
+            android:title="@string/advance_show_touches_title"
+            android:summary="@string/advance_show_touches_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>
