@@ -56,6 +56,11 @@ import com.android.settingslib.search.SearchIndexable;
  * Always-on        -> Settings.Secure doze_always_on
  * Double tap wake  -> Settings.Secure double_tap_to_wake
  * Vibration        -> Settings.System haptic_feedback_enabled
+ * RAM profile      -> Settings.Secure xandroid_ram_profile +
+ *                     persist.sys.xandroid.ram (init rc vm tuning +
+ *                     persist.sys.fw.bg_apps_limit). Mode also sets it:
+ *                     Battery=keep, Balanced=balanced,
+ *                     Performance/Gaming=game.
  */
 @SearchIndexable
 public class AdvanceUserSettings extends SettingsPreferenceFragment implements
@@ -85,6 +90,12 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     private static final String KEY_AOD = "advance_aod";
     private static final String KEY_DT2W = "advance_dt2w";
     private static final String KEY_VIBRATION = "advance_vibration";
+    private static final String KEY_RAM_PROFILE = "advance_ram_profile";
+    private static final String SECURE_RAM_PROFILE = "xandroid_ram_profile";
+    private static final String PROP_RAM = "persist.sys.xandroid.ram";
+    private static final String RAM_KEEP = "keep";
+    private static final String RAM_BALANCED = "balanced";
+    private static final String RAM_GAME = "game";
 
     // BatteryManager.BATTERY_PLUGGED_AC | USB | WIRELESS
     private static final int STAY_AWAKE_ALL = 1 | 2 | 4;
@@ -102,6 +113,7 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     private SwitchPreference mAod;
     private SwitchPreference mDt2w;
     private SwitchPreference mVibration;
+    private ListPreference mRamProfile;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -191,6 +203,29 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         mVibration.setChecked(Settings.System.getInt(resolver,
                 Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0);
         mVibration.setOnPreferenceChangeListener(this);
+
+        mRamProfile = findPreference(KEY_RAM_PROFILE);
+        String ram = Settings.Secure.getString(resolver, SECURE_RAM_PROFILE);
+        if (!RAM_KEEP.equals(ram) && !RAM_GAME.equals(ram)) {
+            ram = RAM_BALANCED;
+        }
+        mRamProfile.setValue(ram);
+        mRamProfile.setSummary(mRamProfile.getEntry());
+        mRamProfile.setOnPreferenceChangeListener(this);
+    }
+
+    private void applyRamProfile(String profile) {
+        if (!RAM_KEEP.equals(profile) && !RAM_GAME.equals(profile)) {
+            profile = RAM_BALANCED;
+        }
+        Settings.Secure.putString(getContentResolver(),
+                SECURE_RAM_PROFILE, profile);
+        // init rc applies vm tuning + bg apps limit for this profile.
+        SystemProperties.set(PROP_RAM, profile);
+        if (mRamProfile != null) {
+            mRamProfile.setValue(profile);
+            mRamProfile.setSummary(mRamProfile.getEntry());
+        }
     }
 
     private void applyMode(String mode) {
@@ -215,6 +250,10 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         Settings.Secure.putString(resolver, SECURE_POWER_MODE, mode);
         // Core level: init rc applies CPU/GPU clock profile for this mode.
         SystemProperties.set(PROP_MODE, mode);
+        // RAM follows mode: game priority for Performance/Gaming.
+        applyRamProfile(MODE_BATTERY.equals(mode) ? RAM_KEEP
+                : (MODE_PERFORMANCE.equals(mode) || MODE_GAMING.equals(mode))
+                        ? RAM_GAME : RAM_BALANCED);
         Settings.System.putFloat(resolver, Settings.System.PEAK_REFRESH_RATE, peak);
         Settings.System.putFloat(resolver, Settings.System.MIN_REFRESH_RATE, min);
         Settings.Global.putFloat(resolver,
@@ -325,6 +364,9 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         } else if (preference == mDt2w) {
             Settings.Secure.putInt(resolver, Settings.Secure.DOUBLE_TAP_TO_WAKE,
                     (Boolean) newValue ? 1 : 0);
+            return true;
+        } else if (preference == mRamProfile) {
+            applyRamProfile((String) newValue);
             return true;
         } else if (preference == mVibration) {
             Settings.System.putInt(resolver, Settings.System.HAPTIC_FEEDBACK_ENABLED,

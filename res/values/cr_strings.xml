@@ -1176,4 +1176,9 @@
     <string name="advance_dt2w_summary">Wake screen with double tap</string>
     <string name="advance_vibration_title">Vibration on touch</string>
     <string name="advance_vibration_summary">Vibrate when tapping and typing</string>
+    <string name="advance_ram_category">RAM</string>
+    <string name="advance_ram_info_title">RAM info</string>
+    <string name="advance_ram_info_summary">4 GB RAM, 2.9 GB ZRAM swap</string>
+    <string name="advance_ram_profile_title">RAM profile</string>
+    <string name="advance_ram_profile_summary">Keep apps longer, or free RAM for games</string>
 </resources>

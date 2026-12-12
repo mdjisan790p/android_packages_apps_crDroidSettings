@@ -46,6 +46,26 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="advance_ram_category"
+        android:title="@string/advance_ram_category">
+
+        <Preference
+            android:key="advance_ram_info"
+            android:icon="@drawable/ic_advance_memory"
+            android:title="@string/advance_ram_info_title"
+            android:summary="@string/advance_ram_info_summary"
+            android:selectable="false" />
+
+        <ListPreference
+            android:key="advance_ram_profile"
+            android:icon="@drawable/ic_advance_memory"
+            android:title="@string/advance_ram_profile_title"
+            android:summary="@string/advance_ram_profile_summary"
+            android:entries="@array/advance_ram_profile_entries"
+            android:entryValues="@array/advance_ram_profile_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="advance_animation_category"
         android:title="@string/advance_animation_category">
 
