@@ -1145,4 +1145,18 @@
     <string name="advance_stay_awake_summary">Screen will never sleep while plugged in</string>
     <string name="advance_show_touches_title">Show touches</string>
     <string name="advance_show_touches_summary">Show visual feedback for taps</string>
+    <string name="advance_modes_title">Modes</string>
+    <string name="advance_current_mode">Current mode • %1$s</string>
+    <string name="advance_screen_timeout_title">Screen timeout</string>
+    <string name="advance_screen_timeout_summary">Turn screen off after inactivity</string>
+    <string name="advance_auto_brightness_title">Auto brightness</string>
+    <string name="advance_auto_brightness_summary">Adjust brightness automatically</string>
+    <string name="advance_battery_percent_title">Battery percentage</string>
+    <string name="advance_battery_percent_summary">Show percent next to battery icon</string>
+    <string name="advance_aod_title">Always-on display</string>
+    <string name="advance_aod_summary">Keep clock and notifications always visible</string>
+    <string name="advance_dt2w_title">Double tap to wake</string>
+    <string name="advance_dt2w_summary">Wake screen with double tap</string>
+    <string name="advance_vibration_title">Vibration on touch</string>
+    <string name="advance_vibration_summary">Vibrate when tapping and typing</string>
 </resources>

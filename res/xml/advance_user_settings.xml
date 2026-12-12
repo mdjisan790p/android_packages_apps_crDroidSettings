@@ -25,6 +25,38 @@
             android:summary="@string/advance_peak_refresh_summary"
             android:entries="@array/advance_peak_refresh_entries"
             android:entryValues="@array/advance_peak_refresh_values" />
+
+        <ListPreference
+            android:key="advance_screen_timeout"
+            android:icon="@drawable/ic_advance_timeout"
+            android:title="@string/advance_screen_timeout_title"
+            android:summary="@string/advance_screen_timeout_summary"
+            android:entries="@array/advance_screen_timeout_entries"
+            android:entryValues="@array/advance_screen_timeout_values" />
+
+        <SwitchPreference
+            android:key="advance_auto_brightness"
+            android:icon="@drawable/ic_advance_brightness"
+            android:title="@string/advance_auto_brightness_title"
+            android:summary="@string/advance_auto_brightness_summary" />
+
+        <SwitchPreference
+            android:key="advance_battery_percent"
+            android:icon="@drawable/ic_advance_battery_percent"
+            android:title="@string/advance_battery_percent_title"
+            android:summary="@string/advance_battery_percent_summary" />
+
+        <SwitchPreference
+            android:key="advance_aod"
+            android:icon="@drawable/ic_advance_aod"
+            android:title="@string/advance_aod_title"
+            android:summary="@string/advance_aod_summary" />
+
+        <SwitchPreference
+            android:key="advance_dt2w"
+            android:icon="@drawable/ic_advance_dt2w"
+            android:title="@string/advance_dt2w_title"
+            android:summary="@string/advance_dt2w_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -61,5 +93,11 @@
             android:icon="@drawable/ic_advance_touch"
             android:title="@string/advance_show_touches_title"
             android:summary="@string/advance_show_touches_summary" />
+
+        <SwitchPreference
+            android:key="advance_vibration"
+            android:icon="@drawable/ic_advance_vibration"
+            android:title="@string/advance_vibration_title"
+            android:summary="@string/advance_vibration_summary" />
     </PreferenceCategory>
 </PreferenceScreen>
