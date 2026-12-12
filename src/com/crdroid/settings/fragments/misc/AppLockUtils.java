@@ -37,6 +37,9 @@ import java.util.Set;
  *
  * Keys:
  *   app_lock_pin_hash    String  "saltHex:sha256Hex" of the PIN
+ *   app_lock_master_hash String  "saltHex:sha256Hex" of the master
+ *                                password (10-16 chars, also accepted
+ *                                instead of the PIN for sensitive actions)
  *   app_lock_packages    String  comma-separated locked package names
  *   app_lock_fingerprint int     1 = fingerprint unlock allowed, 0 = PIN only
  *   app_lock_relock      int     0 = every time, 1 = after 2 minutes,
@@ -45,6 +48,7 @@ import java.util.Set;
 public final class AppLockUtils {
 
     public static final String KEY_PIN_HASH = "app_lock_pin_hash";
+    public static final String KEY_MASTER_HASH = "app_lock_master_hash";
     public static final String KEY_PACKAGES = "app_lock_packages";
     public static final String KEY_FINGERPRINT = "app_lock_fingerprint";
     public static final String KEY_RELOCK = "app_lock_relock";
@@ -55,6 +59,9 @@ public final class AppLockUtils {
 
     public static final int PIN_MIN_LENGTH = 4;
     public static final int PIN_MAX_LENGTH = 16;
+
+    public static final int MASTER_MIN_LENGTH = 10;
+    public static final int MASTER_MAX_LENGTH = 16;
 
     private AppLockUtils() {
     }
@@ -74,28 +81,78 @@ public final class AppLockUtils {
                 || pin.length() > PIN_MAX_LENGTH) {
             return false;
         }
-        byte[] salt = new byte[16];
-        new SecureRandom().nextBytes(salt);
-        String saltHex = toHex(salt);
-        String hashHex = sha256Hex(saltHex + ":" + pin);
-        if (hashHex == null) {
-            return false;
-        }
-        return Settings.Secure.putStringForUser(context.getContentResolver(),
-                KEY_PIN_HASH, saltHex + ":" + hashHex, UserHandle.USER_CURRENT);
+        return storeHash(context, KEY_PIN_HASH, pin);
     }
 
     /** Constant-time comparison against the stored salted hash. */
     public static boolean verifyPin(Context context, String pin) {
-        String stored = getPinHash(context);
-        if (TextUtils.isEmpty(stored) || pin == null) {
+        return verifyHash(getPinHash(context), pin);
+    }
+
+    public static boolean hasMaster(Context context) {
+        return !TextUtils.isEmpty(getMasterHash(context));
+    }
+
+    public static String getMasterHash(Context context) {
+        return Settings.Secure.getStringForUser(context.getContentResolver(),
+                KEY_MASTER_HASH, UserHandle.USER_CURRENT);
+    }
+
+    /** Stores a new master password as salted SHA-256. */
+    public static boolean setMaster(Context context, String master) {
+        if (master == null || master.length() < MASTER_MIN_LENGTH
+                || master.length() > MASTER_MAX_LENGTH) {
+            return false;
+        }
+        return storeHash(context, KEY_MASTER_HASH, master);
+    }
+
+    /** Constant-time comparison against the stored salted hash. */
+    public static boolean verifyMaster(Context context, String master) {
+        return verifyHash(getMasterHash(context), master);
+    }
+
+    /**
+     * The master password also works as a password: sensitive actions
+     * (change PIN, change master, disable App Lock) accept either.
+     */
+    public static boolean verifyPinOrMaster(Context context, String entry) {
+        return verifyPin(context, entry) || verifyMaster(context, entry);
+    }
+
+    /** Disable App Lock: remove PIN, master password and locked apps. */
+    public static void clearAll(Context context) {
+        ContentResolver resolver = context.getContentResolver();
+        Settings.Secure.putStringForUser(resolver, KEY_PIN_HASH, null,
+                UserHandle.USER_CURRENT);
+        Settings.Secure.putStringForUser(resolver, KEY_MASTER_HASH, null,
+                UserHandle.USER_CURRENT);
+        Settings.Secure.putStringForUser(resolver, KEY_PACKAGES, null,
+                UserHandle.USER_CURRENT);
+    }
+
+    private static boolean storeHash(Context context, String key,
+            String secret) {
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        String saltHex = toHex(salt);
+        String hashHex = sha256Hex(saltHex + ":" + secret);
+        if (hashHex == null) {
+            return false;
+        }
+        return Settings.Secure.putStringForUser(context.getContentResolver(),
+                key, saltHex + ":" + hashHex, UserHandle.USER_CURRENT);
+    }
+
+    private static boolean verifyHash(String stored, String secret) {
+        if (TextUtils.isEmpty(stored) || secret == null) {
             return false;
         }
         String[] parts = stored.split(":", 2);
         if (parts.length != 2) {
             return false;
         }
-        String candidate = sha256Hex(parts[0] + ":" + pin);
+        String candidate = sha256Hex(parts[0] + ":" + secret);
         if (candidate == null) {
             return false;
         }

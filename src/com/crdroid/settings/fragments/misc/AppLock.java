@@ -50,7 +50,11 @@ import java.util.concurrent.Executors;
 /**
  * Xandroid App Lock main screen.
  *
- * First visit: forces PIN setup (4-16 digits, with confirmation).
+ * First visit: forces PIN setup (4-16 digits, with confirmation),
+ * then master password setup (10-16 characters, with confirmation).
+ * Both are required before the app list is shown. If a PIN exists but
+ * no master password (e.g. setup was interrupted), visiting prompts
+ * for the master password first.
  * After that: list of launchable apps, one toggle per app.
  * The gear in the toolbar opens AppLockSettings.
  */
@@ -62,6 +66,11 @@ public class AppLock extends SettingsPreferenceFragment implements
 
     private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+
+    // True once PIN + master setup finished and the app list is shown.
+    // Lets onResume re-run setup if App Lock was disabled from the
+    // settings screen while this fragment stayed on the back stack.
+    private boolean mSetupComplete;
 
     private static class AppEntry implements Comparable<AppEntry> {
         final String packageName;
@@ -84,7 +93,30 @@ public class AppLock extends SettingsPreferenceFragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setHasOptionsMenu(true);
+        startSetupFlow();
+    }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Returning from AppLockSettings after disabling App Lock:
+        // PIN/master are gone, so setup must run again instead of
+        // showing the stale app list.
+        if (mSetupComplete && getContext() != null
+                && (!AppLockUtils.isPinSet(getContext())
+                        || !AppLockUtils.hasMaster(getContext()))) {
+            mSetupComplete = false;
+            startSetupFlow();
+        }
+    }
+
+    /**
+     * PIN first (if missing), then master password (if missing).
+     * The app list only loads once both exist; cancelling either
+     * step leaves the screen. A PIN stored without a master is kept,
+     * so the next visit resumes at the master step.
+     */
+    private void startSetupFlow() {
         if (!AppLockUtils.isPinSet(getContext())) {
             AppLockPinDialog.showSetPin(getContext(),
                     new AppLockPinDialog.Callback() {
@@ -94,7 +126,7 @@ public class AppLock extends SettingsPreferenceFragment implements
                                 Toast.makeText(getContext(),
                                         R.string.app_lock_pin_set,
                                         Toast.LENGTH_SHORT).show();
-                                loadAppList();
+                                startMasterSetup();
                             } else {
                                 finishFragment();
                             }
@@ -105,9 +137,34 @@ public class AppLock extends SettingsPreferenceFragment implements
                             finishFragment();
                         }
                     });
+        } else if (!AppLockUtils.hasMaster(getContext())) {
+            startMasterSetup();
         } else {
             loadAppList();
         }
+    }
+
+    private void startMasterSetup() {
+        AppLockMasterDialog.showSetMaster(getContext(),
+                R.string.app_lock_title,
+                new AppLockMasterDialog.Callback() {
+                    @Override
+                    public void onPasswordEntered(String master) {
+                        if (AppLockUtils.setMaster(getContext(), master)) {
+                            Toast.makeText(getContext(),
+                                    R.string.app_lock_master_set,
+                                    Toast.LENGTH_SHORT).show();
+                            loadAppList();
+                        } else {
+                            finishFragment();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled() {
+                        finishFragment();
+                    }
+                });
     }
 
     @Override
@@ -127,6 +184,7 @@ public class AppLock extends SettingsPreferenceFragment implements
         if (context == null) {
             return;
         }
+        mSetupComplete = true;
         mExecutor.execute(() -> {
             List<AppEntry> apps = queryLaunchableApps(context);
             mMainHandler.post(() -> {

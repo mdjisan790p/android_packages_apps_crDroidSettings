@@ -25,11 +25,17 @@
         android:summary="@string/app_lock_fingerprint_summary"
         android:defaultValue="true" />
 
-    <!-- Change PIN: verify current PIN, then set a new one -->
+    <!-- Change PIN: verify PIN or master password, then set a new PIN -->
     <Preference
         android:key="app_lock_change_pin"
         android:title="@string/app_lock_change_pin_title"
         android:summary="@string/app_lock_change_pin_summary" />
+
+    <!-- Change master password: verify PIN or master, then set a new one -->
+    <Preference
+        android:key="app_lock_change_master"
+        android:title="@string/app_lock_change_master_title"
+        android:summary="@string/app_lock_change_master_summary" />
 
     <!-- Relock timing, stored as int in Settings.Secure by the fragment -->
     <ListPreference
@@ -40,5 +46,11 @@
         android:summary="%s"
         android:defaultValue="0"
         android:persistent="false" />
+
+    <!-- Disable App Lock: verify PIN or master, then clear everything -->
+    <Preference
+        android:key="app_lock_disable"
+        android:title="@string/app_lock_disable_title"
+        android:summary="@string/app_lock_disable_summary" />
 
 </PreferenceScreen>

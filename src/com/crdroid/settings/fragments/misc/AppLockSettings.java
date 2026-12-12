@@ -16,6 +16,7 @@
 
 package com.crdroid.settings.fragments.misc;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -28,13 +29,19 @@ import com.android.settings.SettingsPreferenceFragment;
 
 /**
  * Xandroid App Lock settings screen, opened from the gear icon on
- * the App Lock app list: fingerprint toggle, change PIN, relock timing.
+ * the App Lock app list: fingerprint toggle, change PIN, change
+ * master password, relock timing, disable App Lock.
+ *
+ * Change PIN, change master and disable all verify first, and the
+ * master password is accepted instead of the PIN for each of them.
  */
 public class AppLockSettings extends SettingsPreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
     private static final String KEY_CHANGE_PIN = "app_lock_change_pin";
+    private static final String KEY_CHANGE_MASTER = "app_lock_change_master";
     private static final String KEY_RELOCK = "app_lock_relock";
+    private static final String KEY_DISABLE = "app_lock_disable";
 
     private ListPreference mRelock;
 
@@ -50,10 +57,22 @@ public class AppLockSettings extends SettingsPreferenceFragment implements
             return true;
         });
 
+        Preference changeMaster = findPreference(KEY_CHANGE_MASTER);
+        changeMaster.setOnPreferenceClickListener(preference -> {
+            startChangeMasterFlow();
+            return true;
+        });
+
         mRelock = findPreference(KEY_RELOCK);
         mRelock.setValue(String.valueOf(
                 AppLockUtils.getRelockMode(getContext())));
         mRelock.setOnPreferenceChangeListener(this);
+
+        Preference disable = findPreference(KEY_DISABLE);
+        disable.setOnPreferenceClickListener(preference -> {
+            startDisableFlow();
+            return true;
+        });
     }
 
     @Override
@@ -66,40 +85,93 @@ public class AppLockSettings extends SettingsPreferenceFragment implements
         return false;
     }
 
-    private void startChangePinFlow() {
-        AppLockPinDialog.show(getContext(), R.string.app_lock_change_pin_title,
-                R.string.app_lock_enter_current_pin_message,
-                new AppLockPinDialog.Callback() {
+    /**
+     * Verifies the current PIN or master password, then runs the
+     * action. Wrong entry shows a toast and stops the flow.
+     */
+    private void verifyPinOrMaster(int titleRes, Runnable onVerified) {
+        AppLockMasterDialog.showVerify(getContext(), titleRes,
+                new AppLockMasterDialog.Callback() {
                     @Override
-                    public void onPinEntered(String currentPin) {
-                        if (!AppLockUtils.verifyPin(getContext(), currentPin)) {
+                    public void onPasswordEntered(String entry) {
+                        if (!AppLockUtils.verifyPinOrMaster(getContext(),
+                                entry)) {
                             Toast.makeText(getContext(),
-                                    R.string.app_lock_pin_wrong,
+                                    R.string.app_lock_verify_wrong,
                                     Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        AppLockPinDialog.showSetPin(getContext(),
-                                new AppLockPinDialog.Callback() {
-                                    @Override
-                                    public void onPinEntered(String newPin) {
-                                        if (AppLockUtils.setPin(getContext(),
-                                                newPin)) {
-                                            Toast.makeText(getContext(),
-                                                    R.string.app_lock_pin_changed,
-                                                    Toast.LENGTH_SHORT).show();
-                                        }
-                                    }
-
-                                    @Override
-                                    public void onCancelled() {
-                                    }
-                                });
+                        onVerified.run();
                     }
 
                     @Override
                     public void onCancelled() {
                     }
                 });
+    }
+
+    private void startChangePinFlow() {
+        verifyPinOrMaster(R.string.app_lock_change_pin_title, () ->
+                AppLockPinDialog.showSetPin(getContext(),
+                        new AppLockPinDialog.Callback() {
+                            @Override
+                            public void onPinEntered(String newPin) {
+                                if (AppLockUtils.setPin(getContext(),
+                                        newPin)) {
+                                    Toast.makeText(getContext(),
+                                            R.string.app_lock_pin_changed,
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onCancelled() {
+                            }
+                        }));
+    }
+
+    private void startChangeMasterFlow() {
+        verifyPinOrMaster(R.string.app_lock_change_master_title, () ->
+                AppLockMasterDialog.showSetMaster(getContext(),
+                        R.string.app_lock_change_master_title,
+                        new AppLockMasterDialog.Callback() {
+                            @Override
+                            public void onPasswordEntered(String newMaster) {
+                                if (AppLockUtils.setMaster(getContext(),
+                                        newMaster)) {
+                                    Toast.makeText(getContext(),
+                                            R.string.app_lock_master_changed,
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onCancelled() {
+                            }
+                        }));
+    }
+
+    private void startDisableFlow() {
+        verifyPinOrMaster(R.string.app_lock_disable_title, () ->
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.app_lock_disable_title)
+                        .setMessage(R.string.app_lock_disable_confirm_message)
+                        .setPositiveButton(R.string.app_lock_disable_button,
+                                (dialog, which) -> {
+                                    AppLockUtils.clearAll(getContext());
+                                    Toast.makeText(getContext(),
+                                            R.string.app_lock_disabled,
+                                            Toast.LENGTH_SHORT).show();
+                                    finishFragment();
+                                })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show());
+    }
+
+    private void finishFragment() {
+        if (getActivity() != null) {
+            getActivity().getSupportFragmentManager().popBackStack();
+        }
     }
 
     @Override
