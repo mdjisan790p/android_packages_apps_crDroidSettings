@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rocket (mockup Performance mode icon). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M20.5,3.5c-4.8,-0.4 -9.6,1.8 -12.6,5.8L4,13l2.2,0.6L4.6,17l3.4,-1.6L8.6,17.6l3.4,-3.9c4,-3 6.2,-7.8 5.8,-12.6l2.7,2.4zM14.5,9a1.8,1.8 0 1,1 0.01,0zM5,19c0.6,0.1 1.8,-0.3 2.6,-1.1L6.2,16.5C5.4,17.3 5,18.4 5,19z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

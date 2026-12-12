@@ -40,9 +40,9 @@ public class ModeCardPreference extends Preference {
 
     private static final String[] MODES = {"battery", "balanced", "performance", "gaming"};
     private static final int[] MODE_ICONS = {
-            R.drawable.ic_advance_leaf,
+            R.drawable.ic_advance_battery_mode,
             R.drawable.ic_advance_balance,
-            R.drawable.ic_advance_speed,
+            R.drawable.ic_advance_rocket,
             R.drawable.ic_advance_gamepad,
     };
     private static final int[] MODE_LABELS = {
@@ -50,6 +50,18 @@ public class ModeCardPreference extends Preference {
             R.string.advance_mode_balanced,
             R.string.advance_mode_performance,
             R.string.advance_mode_gaming,
+    };
+    private static final int[] ICON_IDS = {
+            R.id.advance_icon_battery,
+            R.id.advance_icon_balanced,
+            R.id.advance_icon_performance,
+            R.id.advance_icon_gaming,
+    };
+    private static final int[] CHECK_IDS = {
+            R.id.advance_check_battery,
+            R.id.advance_check_balanced,
+            R.id.advance_check_performance,
+            R.id.advance_check_gaming,
     };
     private static final int[] CARD_IDS = {
             R.id.advance_card_battery,
@@ -95,6 +107,7 @@ public class ModeCardPreference extends Preference {
                 }
                 if (heroIcon != null) {
                     heroIcon.setImageResource(MODE_ICONS[i]);
+                    heroIcon.setColorFilter(0xFFA8D8FF);
                 }
             }
         }
@@ -104,7 +117,17 @@ public class ModeCardPreference extends Preference {
             if (card == null) {
                 continue;
             }
-            card.setSelected(mode.equals(mMode));
+            boolean selected = mode.equals(mMode);
+            card.setSelected(selected);
+            // Mockup: gray icon unselected, light blue + check badge selected.
+            ImageView icon = (ImageView) holder.findViewById(ICON_IDS[i]);
+            if (icon != null) {
+                icon.setColorFilter(selected ? 0xFF8FC1FF : 0xFF8A919E);
+            }
+            View check = holder.findViewById(CHECK_IDS[i]);
+            if (check != null) {
+                check.setVisibility(selected ? View.VISIBLE : View.GONE);
+            }
             card.setOnClickListener(v -> {
                 if (mListener != null && !mode.equals(mMode)) {
                     mListener.onModeSelected(mode);

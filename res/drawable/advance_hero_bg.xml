@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="28dp" />
-    <gradient android:startColor="#1E40AF" android:centerColor="#2563EB"
-        android:endColor="#38BDF8" android:angle="45" />
-</shape>
+<!-- Mockup hero: deep blue with lighter wave shapes top-right / bottom-right. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="328dp" android:height="150dp"
+    android:viewportWidth="328" android:viewportHeight="150">
+    <clip-path android:pathData="M24,0 L304,0 Q328,0 328,24 L328,126 Q328,150 304,150 L24,150 Q0,150 0,126 L0,24 Q0,0 24,0 Z" />
+    <path android:pathData="M0,0 L328,0 L328,150 L0,150 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0"
+                android:endX="328" android:endY="150"
+                android:startColor="#0A3D91" android:centerColor="#0E5CC4"
+                android:endColor="#1B8FBF" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M90,0 C170,42 250,18 328,58 L328,0 Z"
+        android:fillColor="#4DA3FF" android:fillAlpha="0.35" />
+    <path android:pathData="M140,150 C215,92 285,108 328,72 L328,150 Z"
+        android:fillColor="#7DD3FC" android:fillAlpha="0.30" />
+    <path android:pathData="M210,150 C265,118 305,126 328,105 L328,150 Z"
+        android:fillColor="#0A2F6E" android:fillAlpha="0.45" />
+</vector>
