@@ -8,13 +8,58 @@
     android:paddingTop="12dp"
     android:paddingBottom="8dp">
 
+    <!-- Hero: blue gradient card, current mode (option 1 UI) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/advance_hero_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="28dp">
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/advance_hero_icon_bg">
+            <ImageView
+                android:id="@+id/advance_hero_icon"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_advance_balance"
+                android:tint="#FFFFFF" />
+        </FrameLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/advance_mode_title"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/advance_hero_mode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="#BFDBFE"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/advance_mode_title"
-        android:textColor="?android:attr/colorAccent"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="20dp"
+        android:text="@string/advance_modes_title"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="15sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
