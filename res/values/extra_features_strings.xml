@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Xandroid Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<!-- Xandroid Extra features: additions for crDroidSettings res/values.
+     Merge into cr_strings.xml or keep as its own values file. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Extra features (Settings homepage entry + page) -->
+    <string name="extra_features_title">Extra features</string>
+    <string name="extra_features_summary">Torch and gesture shortcuts</string>
+
+    <string name="extra_torch_category">Torch</string>
+    <string name="extra_torch_note_title">Flashlight quick tile</string>
+    <string name="extra_torch_note_summary">Torch is already in quick settings. The shortcuts below are extra ways to turn it on.</string>
+    <string name="extra_torch_power_title">Long-press power (screen off)</string>
+    <string name="extra_torch_power_summary">Action when holding the power button while the screen is off</string>
+    <string name="extra_torch_seconds_title">Hold time</string>
+    <string name="extra_torch_seconds_summary">Hold power for %1$d s to toggle torch</string>
+
+    <string name="extra_gestures_category">Gestures</string>
+    <string name="extra_shake_title">Shake phone</string>
+    <string name="extra_shake_summary">Action when shaking the phone</string>
+    <string name="extra_fingerprint_dt_title">Fingerprint double-tap</string>
+    <string name="extra_fingerprint_dt_summary">Action when double-tapping the fingerprint sensor</string>
+
+    <string name="extra_screenshot_category">Screenshot</string>
+    <string name="extra_screenshot_note_title">Built-in screenshot shortcuts</string>
+    <string name="extra_screenshot_note_summary">Three-finger swipe and Power + Volume down already take a screenshot. Pick Screenshot above to add a gesture.</string>
+
+    <!-- Gesture action choices: None is always an option and the default -->
+    <string name="extra_action_none">None</string>
+    <string name="extra_action_torch">Torch</string>
+    <string name="extra_action_screenshot">Screenshot</string>
+
+    <string-array name="extra_power_action_entries">
+        <item>@string/extra_action_none</item>
+        <item>@string/extra_action_torch</item>
+    </string-array>
+    <string-array name="extra_power_action_values" translatable="false">
+        <item>none</item>
+        <item>torch</item>
+    </string-array>
+
+    <string-array name="extra_gesture_action_entries">
+        <item>@string/extra_action_none</item>
+        <item>@string/extra_action_torch</item>
+        <item>@string/extra_action_screenshot</item>
+    </string-array>
+    <string-array name="extra_gesture_action_values" translatable="false">
+        <item>none</item>
+        <item>torch</item>
+        <item>screenshot</item>
+    </string-array>
+</resources>

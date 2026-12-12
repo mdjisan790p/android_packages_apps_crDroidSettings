@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings">
+
+    <PreferenceCategory
+        android:key="extra_torch_category"
+        android:title="@string/extra_torch_category">
+
+        <Preference
+            android:key="extra_torch_note"
+            android:icon="@drawable/ic_extra_torch"
+            android:title="@string/extra_torch_note_title"
+            android:summary="@string/extra_torch_note_summary"
+            android:selectable="false" />
+
+        <ListPreference
+            android:key="extra_torch_power_action"
+            android:title="@string/extra_torch_power_title"
+            android:summary="@string/extra_torch_power_summary"
+            android:entries="@array/extra_power_action_entries"
+            android:entryValues="@array/extra_power_action_values"
+            android:defaultValue="none" />
+
+        <SeekBarPreference
+            android:key="extra_torch_power_seconds"
+            android:title="@string/extra_torch_seconds_title"
+            android:max="5"
+            android:defaultValue="2" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="extra_gestures_category"
+        android:title="@string/extra_gestures_category">
+
+        <ListPreference
+            android:key="extra_shake_action"
+            android:title="@string/extra_shake_title"
+            android:summary="@string/extra_shake_summary"
+            android:entries="@array/extra_gesture_action_entries"
+            android:entryValues="@array/extra_gesture_action_values"
+            android:defaultValue="none" />
+
+        <ListPreference
+            android:key="extra_fingerprint_dt_action"
+            android:title="@string/extra_fingerprint_dt_title"
+            android:summary="@string/extra_fingerprint_dt_summary"
+            android:entries="@array/extra_gesture_action_entries"
+            android:entryValues="@array/extra_gesture_action_values"
+            android:defaultValue="none" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="extra_screenshot_category"
+        android:title="@string/extra_screenshot_category">
+
+        <Preference
+            android:key="extra_screenshot_note"
+            android:icon="@drawable/ic_extra_screenshot"
+            android:title="@string/extra_screenshot_note_title"
+            android:summary="@string/extra_screenshot_note_summary"
+            android:selectable="false" />
+    </PreferenceCategory>
+</PreferenceScreen>
