@@ -3,6 +3,14 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings">
 
+
+    <ListPreference
+        android:key="advance_mode"
+        android:title="@string/advance_mode_title"
+        android:summary="@string/advance_mode_summary"
+        android:entries="@array/advance_mode_entries"
+        android:entryValues="@array/advance_mode_values" />
+
     <PreferenceCategory
         android:key="advance_display_category"
         android:title="@string/advance_display_category">

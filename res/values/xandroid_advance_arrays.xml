@@ -20,4 +20,14 @@
         <item>1</item>
         <item>1.5</item>
     </string-array>
+    <string-array name="advance_mode_entries">
+        <item>Battery</item>
+        <item>Balanced</item>
+        <item>Performance</item>
+    </string-array>
+    <string-array name="advance_mode_values">
+        <item>battery</item>
+        <item>balanced</item>
+        <item>performance</item>
+    </string-array>
 </resources>

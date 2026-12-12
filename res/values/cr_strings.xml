@@ -1122,6 +1122,8 @@
     <!-- Advance user -->
     <string name="advance_user_title">Advance user</string>
     <string name="advance_user_summary">Power options</string>
+    <string name="advance_mode_title">Mode</string>
+    <string name="advance_mode_summary">Battery, Balanced or Performance</string>
     <string name="advance_display_category">Display</string>
     <string name="advance_force_90hz_title">Force 90 Hz always</string>
     <string name="advance_force_90hz_summary">Keep refresh rate at 90 Hz all the time. Uses more battery.</string>

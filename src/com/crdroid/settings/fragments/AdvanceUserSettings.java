@@ -33,6 +33,11 @@ import com.android.settingslib.search.SearchIndexable;
 /**
  * Advance user: power options writing real framework settings keys.
  *
+ * Mode             -> Settings.Secure xandroid_power_mode (UI state) plus:
+ *   Battery:     peak_refresh_rate=60, min_refresh_rate=0,  animation scales 1.0
+ *   Balanced:    peak_refresh_rate=90, min_refresh_rate=0,  animation scales 1.0
+ *   Performance: peak_refresh_rate=90, min_refresh_rate=90, animation scales 0.5
+ *
  * Force 90 Hz      -> Settings.System min_refresh_rate + peak_refresh_rate
  * Peak refresh     -> Settings.System peak_refresh_rate
  * Animation scale  -> Settings.Global window/transition/animator scales
@@ -46,7 +51,13 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
 
     public static final String TAG = "AdvanceUserSettings";
 
+    private static final String KEY_MODE = "advance_mode";
     private static final String KEY_FORCE_90HZ = "advance_force_90hz";
+
+    private static final String SECURE_POWER_MODE = "xandroid_power_mode";
+    private static final String MODE_BATTERY = "battery";
+    private static final String MODE_BALANCED = "balanced";
+    private static final String MODE_PERFORMANCE = "performance";
     private static final String KEY_PEAK_REFRESH = "advance_peak_refresh";
     private static final String KEY_ANIMATION_SCALE = "advance_animation_scale";
     private static final String KEY_USB_DEBUG = "advance_usb_debug";
@@ -56,6 +67,7 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     // BatteryManager.BATTERY_PLUGGED_AC | USB | WIRELESS
     private static final int STAY_AWAKE_ALL = 1 | 2 | 4;
 
+    private ListPreference mMode;
     private SwitchPreference mForce90Hz;
     private ListPreference mPeakRefresh;
     private ListPreference mAnimationScale;
@@ -70,6 +82,15 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         addPreferencesFromResource(R.xml.advance_user_settings);
 
         final ContentResolver resolver = getContentResolver();
+
+        mMode = findPreference(KEY_MODE);
+        String mode = Settings.Secure.getString(resolver, SECURE_POWER_MODE);
+        if (!MODE_BATTERY.equals(mode) && !MODE_PERFORMANCE.equals(mode)) {
+            mode = MODE_BALANCED;
+        }
+        mMode.setValue(mode);
+        mMode.setSummary(mMode.getEntry());
+        mMode.setOnPreferenceChangeListener(this);
 
         mForce90Hz = findPreference(KEY_FORCE_90HZ);
         float minRate = Settings.System.getFloat(resolver,
@@ -107,6 +128,43 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         mShowTouches.setOnPreferenceChangeListener(this);
     }
 
+    private void applyMode(String mode) {
+        final ContentResolver resolver = getContentResolver();
+        float peak;
+        float min;
+        float scale;
+        if (MODE_BATTERY.equals(mode)) {
+            peak = 60f;
+            min = 0f;
+            scale = 1f;
+        } else if (MODE_PERFORMANCE.equals(mode)) {
+            peak = 90f;
+            min = 90f;
+            scale = 0.5f;
+        } else {
+            mode = MODE_BALANCED;
+            peak = 90f;
+            min = 0f;
+            scale = 1f;
+        }
+        Settings.Secure.putString(resolver, SECURE_POWER_MODE, mode);
+        Settings.System.putFloat(resolver, Settings.System.PEAK_REFRESH_RATE, peak);
+        Settings.System.putFloat(resolver, Settings.System.MIN_REFRESH_RATE, min);
+        Settings.Global.putFloat(resolver,
+                Settings.Global.WINDOW_ANIMATION_SCALE, scale);
+        Settings.Global.putFloat(resolver,
+                Settings.Global.TRANSITION_ANIMATION_SCALE, scale);
+        Settings.Global.putFloat(resolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE, scale);
+        // Reflect the new key values in the other preferences immediately.
+        mForce90Hz.setChecked(min >= 90f);
+        mPeakRefresh.setValue(peak >= 90f ? "90" : "60");
+        mPeakRefresh.setSummary(mPeakRefresh.getEntry());
+        mAnimationScale.setValue(trimScale(scale));
+        mAnimationScale.setSummary(mAnimationScale.getEntry());
+        mMode.setSummary(mMode.getEntries()[mMode.findIndexOfValue(mode)]);
+    }
+
     private static String trimScale(float scale) {
         if (scale == 0f) return "0";
         if (scale <= 0.5f) return "0.5";
@@ -118,7 +176,10 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         final ContentResolver resolver = getContentResolver();
 
-        if (preference == mForce90Hz) {
+        if (preference == mMode) {
+            applyMode((String) newValue);
+            return true;
+        } else if (preference == mForce90Hz) {
             boolean on = (Boolean) newValue;
             Settings.System.putFloat(resolver,
                     Settings.System.MIN_REFRESH_RATE, on ? 90f : 0f);
