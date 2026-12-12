@@ -17,7 +17,9 @@ package com.crdroid.settings.fragments;
 
 import android.content.ContentResolver;
 import android.content.Context;
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.os.SystemProperties;
 import android.provider.Settings;
 
 import androidx.preference.ListPreference;
@@ -37,6 +39,9 @@ import com.android.settingslib.search.SearchIndexable;
  *   Battery:     peak_refresh_rate=60, min_refresh_rate=0,  animation scales 1.0
  *   Balanced:    peak_refresh_rate=90, min_refresh_rate=0,  animation scales 1.0
  *   Performance: peak_refresh_rate=90, min_refresh_rate=90, animation scales 0.5
+ *   Gaming:      same as Performance (core GPU push via init rc)
+ * Mode also sets persist.sys.xandroid.mode; init rc writes cpufreq clock profile.
+ * Performance/Gaming ask a heat warning dialog before applying.
  *
  * Force 90 Hz      -> Settings.System min_refresh_rate + peak_refresh_rate
  * Peak refresh     -> Settings.System peak_refresh_rate
@@ -58,6 +63,10 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     private static final String MODE_BATTERY = "battery";
     private static final String MODE_BALANCED = "balanced";
     private static final String MODE_PERFORMANCE = "performance";
+    private static final String MODE_GAMING = "gaming";
+    // Core clock control: init.xandroid-mode.rc triggers on this property
+    // and writes cpufreq sysfs (see vendor_crdroid prebuilt init rc).
+    private static final String PROP_MODE = "persist.sys.xandroid.mode";
     private static final String KEY_PEAK_REFRESH = "advance_peak_refresh";
     private static final String KEY_ANIMATION_SCALE = "advance_animation_scale";
     private static final String KEY_USB_DEBUG = "advance_usb_debug";
@@ -85,7 +94,8 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
 
         mMode = findPreference(KEY_MODE);
         String mode = Settings.Secure.getString(resolver, SECURE_POWER_MODE);
-        if (!MODE_BATTERY.equals(mode) && !MODE_PERFORMANCE.equals(mode)) {
+        if (!MODE_BATTERY.equals(mode) && !MODE_PERFORMANCE.equals(mode)
+                && !MODE_GAMING.equals(mode)) {
             mode = MODE_BALANCED;
         }
         mMode.setValue(mode);
@@ -137,7 +147,7 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
             peak = 60f;
             min = 0f;
             scale = 1f;
-        } else if (MODE_PERFORMANCE.equals(mode)) {
+        } else if (MODE_PERFORMANCE.equals(mode) || MODE_GAMING.equals(mode)) {
             peak = 90f;
             min = 90f;
             scale = 0.5f;
@@ -148,6 +158,8 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
             scale = 1f;
         }
         Settings.Secure.putString(resolver, SECURE_POWER_MODE, mode);
+        // Core level: init rc applies CPU/GPU clock profile for this mode.
+        SystemProperties.set(PROP_MODE, mode);
         Settings.System.putFloat(resolver, Settings.System.PEAK_REFRESH_RATE, peak);
         Settings.System.putFloat(resolver, Settings.System.MIN_REFRESH_RATE, min);
         Settings.Global.putFloat(resolver,
@@ -177,7 +189,22 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         final ContentResolver resolver = getContentResolver();
 
         if (preference == mMode) {
-            applyMode((String) newValue);
+            final String mode = (String) newValue;
+            if (MODE_PERFORMANCE.equals(mode) || MODE_GAMING.equals(mode)) {
+                // Heat warning first; apply only on confirm. Returning false
+                // keeps the old value until the user confirms.
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.advance_mode_warning_title)
+                        .setMessage(R.string.advance_mode_warning_message)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> {
+                            applyMode(mode);
+                            mMode.setValue(mode);
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+                return false;
+            }
+            applyMode(mode);
             return true;
         } else if (preference == mForce90Hz) {
             boolean on = (Boolean) newValue;

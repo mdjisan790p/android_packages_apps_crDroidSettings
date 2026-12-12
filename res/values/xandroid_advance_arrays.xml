@@ -24,10 +24,12 @@
         <item>Battery</item>
         <item>Balanced</item>
         <item>Performance</item>
+        <item>Gaming</item>
     </string-array>
     <string-array name="advance_mode_values">
         <item>battery</item>
         <item>balanced</item>
         <item>performance</item>
+        <item>gaming</item>
     </string-array>
 </resources>
