@@ -18,6 +18,8 @@ package com.crdroid.settings.fragments;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
@@ -37,6 +39,18 @@ public class ModeCardPreference extends Preference {
     }
 
     private static final String[] MODES = {"battery", "balanced", "performance", "gaming"};
+    private static final int[] MODE_ICONS = {
+            R.drawable.ic_advance_leaf,
+            R.drawable.ic_advance_balance,
+            R.drawable.ic_advance_speed,
+            R.drawable.ic_advance_gamepad,
+    };
+    private static final int[] MODE_LABELS = {
+            R.string.advance_mode_battery,
+            R.string.advance_mode_balanced,
+            R.string.advance_mode_performance,
+            R.string.advance_mode_gaming,
+    };
     private static final int[] CARD_IDS = {
             R.id.advance_card_battery,
             R.id.advance_card_balanced,
@@ -69,6 +83,21 @@ public class ModeCardPreference extends Preference {
     @Override
     public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
+        // Hero card (option 1 UI): current mode name + icon.
+        TextView heroMode = (TextView) holder.findViewById(R.id.advance_hero_mode);
+        ImageView heroIcon = (ImageView) holder.findViewById(R.id.advance_hero_icon);
+        for (int i = 0; i < MODES.length; i++) {
+            if (MODES[i].equals(mMode)) {
+                if (heroMode != null) {
+                    heroMode.setText(getContext().getString(
+                            R.string.advance_current_mode,
+                            getContext().getString(MODE_LABELS[i])));
+                }
+                if (heroIcon != null) {
+                    heroIcon.setImageResource(MODE_ICONS[i]);
+                }
+            }
+        }
         for (int i = 0; i < CARD_IDS.length; i++) {
             final String mode = MODES[i];
             View card = holder.findViewById(CARD_IDS[i]);

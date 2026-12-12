@@ -49,6 +49,13 @@ import com.android.settingslib.search.SearchIndexable;
  * USB debugging    -> Settings.Global adb_enabled
  * Stay awake       -> Settings.Global stay_on_while_plugged_in
  * Show touches     -> Settings.System show_touches
+ * Screen timeout   -> Settings.System screen_off_timeout
+ * Auto brightness  -> Settings.System screen_brightness_mode (1=auto)
+ * Battery percent  -> Settings.System status_bar_show_battery_percent
+ *                     (0=hide, 2=next to icon; SystemUI BatteryMeterViewController)
+ * Always-on        -> Settings.Secure doze_always_on
+ * Double tap wake  -> Settings.Secure double_tap_to_wake
+ * Vibration        -> Settings.System haptic_feedback_enabled
  */
 @SearchIndexable
 public class AdvanceUserSettings extends SettingsPreferenceFragment implements
@@ -72,6 +79,12 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     private static final String KEY_USB_DEBUG = "advance_usb_debug";
     private static final String KEY_STAY_AWAKE = "advance_stay_awake";
     private static final String KEY_SHOW_TOUCHES = "advance_show_touches";
+    private static final String KEY_SCREEN_TIMEOUT = "advance_screen_timeout";
+    private static final String KEY_AUTO_BRIGHTNESS = "advance_auto_brightness";
+    private static final String KEY_BATTERY_PERCENT = "advance_battery_percent";
+    private static final String KEY_AOD = "advance_aod";
+    private static final String KEY_DT2W = "advance_dt2w";
+    private static final String KEY_VIBRATION = "advance_vibration";
 
     // BatteryManager.BATTERY_PLUGGED_AC | USB | WIRELESS
     private static final int STAY_AWAKE_ALL = 1 | 2 | 4;
@@ -83,6 +96,12 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
     private SwitchPreference mUsbDebug;
     private SwitchPreference mStayAwake;
     private SwitchPreference mShowTouches;
+    private ListPreference mScreenTimeout;
+    private SwitchPreference mAutoBrightness;
+    private SwitchPreference mBatteryPercent;
+    private SwitchPreference mAod;
+    private SwitchPreference mDt2w;
+    private SwitchPreference mVibration;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -135,6 +154,43 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
         mShowTouches.setChecked(Settings.System.getInt(resolver,
                 Settings.System.SHOW_TOUCHES, 0) != 0);
         mShowTouches.setOnPreferenceChangeListener(this);
+
+        mScreenTimeout = findPreference(KEY_SCREEN_TIMEOUT);
+        int timeout = Settings.System.getInt(resolver,
+                Settings.System.SCREEN_OFF_TIMEOUT, 30000);
+        if (mScreenTimeout.findIndexOfValue(String.valueOf(timeout)) < 0) {
+            timeout = 30000;
+        }
+        mScreenTimeout.setValue(String.valueOf(timeout));
+        mScreenTimeout.setSummary(mScreenTimeout.getEntry());
+        mScreenTimeout.setOnPreferenceChangeListener(this);
+
+        mAutoBrightness = findPreference(KEY_AUTO_BRIGHTNESS);
+        mAutoBrightness.setChecked(Settings.System.getInt(resolver,
+                Settings.System.SCREEN_BRIGHTNESS_MODE,
+                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC);
+        mAutoBrightness.setOnPreferenceChangeListener(this);
+
+        mBatteryPercent = findPreference(KEY_BATTERY_PERCENT);
+        mBatteryPercent.setChecked(Settings.System.getInt(resolver,
+                Settings.System.STATUS_BAR_SHOW_BATTERY_PERCENT, 0) != 0);
+        mBatteryPercent.setOnPreferenceChangeListener(this);
+
+        mAod = findPreference(KEY_AOD);
+        mAod.setChecked(Settings.Secure.getInt(resolver,
+                Settings.Secure.DOZE_ALWAYS_ON, 0) != 0);
+        mAod.setOnPreferenceChangeListener(this);
+
+        mDt2w = findPreference(KEY_DT2W);
+        mDt2w.setChecked(Settings.Secure.getInt(resolver,
+                Settings.Secure.DOUBLE_TAP_TO_WAKE, 0) != 0);
+        mDt2w.setOnPreferenceChangeListener(this);
+
+        mVibration = findPreference(KEY_VIBRATION);
+        mVibration.setChecked(Settings.System.getInt(resolver,
+                Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0);
+        mVibration.setOnPreferenceChangeListener(this);
     }
 
     private void applyMode(String mode) {
@@ -242,6 +298,36 @@ public class AdvanceUserSettings extends SettingsPreferenceFragment implements
             return true;
         } else if (preference == mShowTouches) {
             Settings.System.putInt(resolver, Settings.System.SHOW_TOUCHES,
+                    (Boolean) newValue ? 1 : 0);
+            return true;
+        } else if (preference == mScreenTimeout) {
+            Settings.System.putInt(resolver, Settings.System.SCREEN_OFF_TIMEOUT,
+                    Integer.parseInt((String) newValue));
+            mScreenTimeout.setSummary(mScreenTimeout.getEntries()[
+                    mScreenTimeout.findIndexOfValue((String) newValue)]);
+            return true;
+        } else if (preference == mAutoBrightness) {
+            Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                    (Boolean) newValue
+                            ? Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
+                            : Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+            return true;
+        } else if (preference == mBatteryPercent) {
+            // 0 = hide, 2 = percent next to battery icon.
+            Settings.System.putInt(resolver,
+                    Settings.System.STATUS_BAR_SHOW_BATTERY_PERCENT,
+                    (Boolean) newValue ? 2 : 0);
+            return true;
+        } else if (preference == mAod) {
+            Settings.Secure.putInt(resolver, Settings.Secure.DOZE_ALWAYS_ON,
+                    (Boolean) newValue ? 1 : 0);
+            return true;
+        } else if (preference == mDt2w) {
+            Settings.Secure.putInt(resolver, Settings.Secure.DOUBLE_TAP_TO_WAKE,
+                    (Boolean) newValue ? 1 : 0);
+            return true;
+        } else if (preference == mVibration) {
+            Settings.System.putInt(resolver, Settings.System.HAPTIC_FEEDBACK_ENABLED,
                     (Boolean) newValue ? 1 : 0);
             return true;
         }
