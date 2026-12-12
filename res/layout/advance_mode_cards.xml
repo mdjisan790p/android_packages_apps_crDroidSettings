@@ -24,17 +24,17 @@
         <LinearLayout
             android:id="@+id/advance_card_battery"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="76dp"
             android:layout_weight="1"
             android:layout_marginStart="0dp"
             android:background="@drawable/advance_mode_card_bg"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -46,23 +46,25 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/advance_mode_battery"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/advance_card_balanced"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="76dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:background="@drawable/advance_mode_card_bg"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -74,23 +76,25 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/advance_mode_balanced"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/advance_card_performance"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="76dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:background="@drawable/advance_mode_card_bg"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -102,23 +106,25 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/advance_mode_performance"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/advance_card_gaming"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="76dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:background="@drawable/advance_mode_card_bg"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -130,7 +136,9 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/advance_mode_gaming"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
